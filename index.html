@@ -207,7 +207,7 @@ p { color: var(--muted); max-width: 62ch; }
 .tg-btns span.full { grid-column: span 2; }
 .tg-btns span.pressed { background: var(--accent); color: var(--on-accent); }
 .tg-scene { display: flex; flex-direction: column; gap: .55rem; }
-.tg-scene[data-scene="portfolio"] { display: none; }
+.tg-scene[data-scene="services"], .tg-scene[data-scene="portfolio"] { display: none; }
 .tg-typing { display: none; align-self: flex-start; gap: 4px; padding: .7rem .85rem; border-radius: 14px; border-bottom-left-radius: 4px; background: #1F2C38; }
 .tg-typing i { width: 6px; height: 6px; border-radius: 50%; background: #7D95A8; animation: tgDot 1s infinite ease-in-out; }
 .tg-typing i:nth-child(2) { animation-delay: .15s; }
@@ -449,11 +449,15 @@ p { color: var(--muted); max-width: 62ch; }
               <div class="tg-typing" data-typing><i></i><i></i><i></i></div>
               <div class="tg-scene" data-scene="home">
                 <div class="msg in">Здравствуйте!<br><br>Меня зовут <b>Арсений Шугаев</b>. Я занимаюсь разработкой цифровых продуктов на заказ.<br><br>Чтобы узнать обо мне больше, воспользуйтесь меню ниже:</div>
-                <div class="tg-btns"><span>Услуги</span><span>Обо мне</span><span data-press>Портфолио</span><span>Контакты</span><span class="full">📢 Мой канал TKPLabs</span><span class="full">✍️ Написать мне</span><span class="full">💛 Поддержать меня</span></div>
+                <div class="tg-btns"><span data-btn="services">Услуги</span><span>Обо мне</span><span data-btn="portfolio">Портфолио</span><span>Контакты</span><span class="full">📢 Мой канал TKPLabs</span><span class="full">✍️ Написать мне</span><span class="full">💛 Поддержать меня</span></div>
+              </div>
+              <div class="tg-scene" data-scene="services">
+                <div class="msg in"><b>Услуги</b><br><br><b>Сайты для бизнеса</b>: лендинг, сайт-визитка, многостраничный сайт.<br><br><b>Telegram-боты</b>: заявки, рассылки, платный доступ в канал.<br><br><b>Цифровые продукты</b>: приложения на Flutter, Kotlin и Swift.</div>
+                <div class="tg-btns"><span class="full">✍️ Написать мне</span><span class="full" data-btn="back">← Назад</span></div>
               </div>
               <div class="tg-scene" data-scene="portfolio">
                 <div class="msg in"><b>Портфолио</b><br><br>Все мои работы собраны в Telegram-канале <b>TKPLabs</b>: готовые проекты, ссылки на живые сайты и ботов, новости разработки.</div>
-                <div class="tg-btns"><span class="full" data-press>📢 Перейти в канал</span><span class="full">← Назад</span></div>
+                <div class="tg-btns"><span class="full">📢 Перейти в канал</span><span class="full" data-btn="back">← Назад</span></div>
               </div>
             </div>
           </div>
@@ -657,13 +661,13 @@ p { color: var(--muted); max-width: 62ch; }
     }, 2000);
 
     // Живой диалог с ботом в макете телефона: /start → «печатает…» → меню →
-    // нажатие «Портфолио» → ответ со ссылкой на канал → «Назад» и по кругу.
+    // «Услуги» → список услуг → «Назад» → меню → «Портфолио» → «Назад» → меню, и по кругу.
     // Запускается, когда телефон попадает в экран, и ставится на паузу, когда уходит.
     const chat = document.getElementById('bot-chat');
     if (chat) {
       const q = (s) => chat.querySelector(s);
       const start = q('[data-start]'), typing = q('[data-typing]');
-      const home = q('[data-scene="home"]'), port = q('[data-scene="portfolio"]');
+      const home = q('[data-scene="home"]'), serv = q('[data-scene="services"]'), port = q('[data-scene="portfolio"]');
       const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       let visible = false;
       const waitVisible = async () => { while (!visible) await sleep(200); };
@@ -687,9 +691,18 @@ p { color: var(--muted); max-width: 62ch; }
         scene.style.opacity = 1; scene.style.transform = 'none';
       };
 
+      // Нажать кнопку на текущем экране и перейти на следующий
+      const go = async (from, btn, to, pause) => {
+        await sleep(pause); await waitVisible();
+        await press(from.querySelector(`[data-btn="${btn}"]`));
+        await hideScene(from);
+        to.style.opacity = 1;
+        await showScene(to);
+      };
+
       const loop = async () => {
         for (;;) {
-          [start, typing, home, port].forEach((el) => { el.style.display = 'none'; el.style.opacity = 0; });
+          [start, typing, home, serv, port].forEach((el) => { el.style.display = 'none'; el.style.opacity = 0; });
           await waitVisible(); await sleep(500);
           await show(start, 'block');
           await sleep(500);
@@ -698,14 +711,11 @@ p { color: var(--muted); max-width: 62ch; }
           typing.style.display = 'none';
           home.style.opacity = 1;
           await showScene(home);
-          await sleep(2200); await waitVisible();
-          await press(home.querySelector('[data-press]'));
-          await hideScene(home);
-          port.style.opacity = 1;
-          await showScene(port);
-          await sleep(2600); await waitVisible();
-          await press(port.querySelector('[data-press]'));
-          await sleep(1400);
+          await go(home, 'services', serv, 2000);
+          await go(serv, 'back', home, 3000);
+          await go(home, 'portfolio', port, 1600);
+          await go(port, 'back', home, 2600);
+          await sleep(2500); await waitVisible();
           await animate(chat, { opacity: [1, 0] }, { duration: 0.4 });
           chat.style.opacity = 1;
         }
