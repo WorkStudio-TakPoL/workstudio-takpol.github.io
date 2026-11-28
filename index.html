@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Арсений Шугаев — разработка сайтов и Telegram-ботов</title>
+<title>TKPLabs — разработка сайтов и Telegram-ботов</title>
 <meta name="description" content="Сайты под ключ и Telegram-боты для бизнеса: разработка, домен, сервер и запуск в интернет. Арсений Шугаев.">
-<meta property="og:title" content="Арсений Шугаев — разработка сайтов и Telegram-ботов">
+<meta property="og:title" content="TKPLabs — разработка сайтов и Telegram-ботов">
 <meta property="og:description" content="Сайты под ключ, Telegram-боты и цифровые продукты для вашего бизнеса — от разработки до запуска.">
 <meta name="theme-color" content="#0B0B0C">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0B0C'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' dominant-baseline='middle' font-family='Arial' font-weight='700' font-size='30' fill='%23C8F031'%3EА%3C/text%3E%3C/svg%3E">
@@ -205,6 +205,15 @@ p { color: var(--muted); max-width: 62ch; }
 .tg-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; max-width: 88%; }
 .tg-btns span { background: rgba(43,82,120,.55); color: #fff; font-size: .7rem; text-align: center; padding: .5rem .3rem; border-radius: 8px; }
 .tg-btns span.full { grid-column: span 2; }
+.tg-btns span.pressed { background: var(--accent); color: var(--on-accent); }
+.tg-scene { display: flex; flex-direction: column; gap: .55rem; }
+.tg-scene[data-scene="portfolio"] { display: none; }
+.tg-typing { display: none; align-self: flex-start; gap: 4px; padding: .7rem .85rem; border-radius: 14px; border-bottom-left-radius: 4px; background: #1F2C38; }
+.tg-typing i { width: 6px; height: 6px; border-radius: 50%; background: #7D95A8; animation: tgDot 1s infinite ease-in-out; }
+.tg-typing i:nth-child(2) { animation-delay: .15s; }
+.tg-typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes tgDot { 0%, 60%, 100% { opacity: .35; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+.case-actions { display: flex; flex-wrap: wrap; gap: .8rem; }
 
 .case + .case { margin-top: 1.2rem; }
 .site-shot {
@@ -305,7 +314,7 @@ p { color: var(--muted); max-width: 62ch; }
 <!-- ===== Шапка ===== -->
 <header class="header" id="header">
   <div class="wrap">
-    <a href="#top" class="logo" aria-label="На главную">Арсений<span>.</span></a>
+    <a href="#top" class="logo" aria-label="На главную">TKPLabs<span>.</span></a>
     <nav class="nav" aria-label="Основное меню">
       <a href="#services">Услуги</a>
       <a href="#work">Работы</a>
@@ -409,29 +418,44 @@ p { color: var(--muted); max-width: 62ch; }
       <article class="case reveal">
         <div>
           <span class="case-tag">Telegram-бот</span>
-          <h3>Бот-визитка с рассылкой</h3>
-          <p>Бот рассказывает об услугах, даёт контакты и собирает подписчиков. Владелец может отправить рассылку всем подписчикам одной командой — с предпросмотром перед отправкой.</p>
+          <h3>Бот-визитка с рассылкой и постингом в канал</h3>
+          <p>Бот знакомит с моими услугами, показывает портфолио и ведёт в Telegram-канал <b>TKPLabs</b>, где я публикую новые проекты и новости. Каждый, кто запустил бота, становится подписчиком. Владелец делает рассылки и публикует посты в канал прямо из чата, с предпросмотром перед отправкой.</p>
           <ul class="case-list">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Меню с разделами и кнопкой связи</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Рассылка текста, фото и видео</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Статистика подписчиков для владельца</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Меню: услуги, обо мне, портфолио, контакты</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Переход в Telegram-канал TKPLabs с работами</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Рассылка подписчикам: текст, фото, видео</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Публикация постов в канал с закреплением</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Статистика подписчиков и автоперезапуск при сбоях</li>
           </ul>
-          <a href="https://t.me/takpol4kbot" class="btn btn-ghost" target="_blank" rel="noopener">
-            Открыть бота
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
-          </a>
+          <div class="case-actions">
+            <a href="https://t.me/takpol4kbot" class="btn btn-ghost" target="_blank" rel="noopener">
+              Открыть бота
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+            </a>
+            <a href="https://t.me/TakPoL_Works" class="btn btn-ghost" target="_blank" rel="noopener">
+              Канал TKPLabs
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+            </a>
+          </div>
         </div>
 
-        <div class="phone" aria-label="Пример диалога с ботом" role="img">
+        <div class="phone" aria-label="Пример диалога с ботом: приветствие, меню и раздел «Портфолио» со ссылкой на канал TKPLabs" role="img">
           <div class="phone-screen">
             <div class="tg-head">
-              <div class="tg-ava" aria-hidden="true">А</div>
-              <div><b>Арсений</b><small>бот</small></div>
+              <div class="tg-ava" aria-hidden="true">T</div>
+              <div><b>TKPLabs</b><small>бот</small></div>
             </div>
-            <div class="tg-chat">
-              <div class="msg out">/start</div>
-              <div class="msg in">Здравствуйте!<br><br>Меня зовут <b>Арсений Шугаев</b>. Я занимаюсь разработкой сайтов и цифровых продуктов на заказ.<br><br>Выберите интересующий раздел:</div>
-              <div class="tg-btns"><span>Услуги</span><span>Обо мне</span><span class="full">Контакты</span><span class="full">✍️ Написать мне</span></div>
+            <div class="tg-chat" id="bot-chat" aria-hidden="true">
+              <div class="msg out" data-start>/start</div>
+              <div class="tg-typing" data-typing><i></i><i></i><i></i></div>
+              <div class="tg-scene" data-scene="home">
+                <div class="msg in">Здравствуйте!<br><br>Меня зовут <b>Арсений Шугаев</b>. Я занимаюсь разработкой цифровых продуктов на заказ.<br><br>Чтобы узнать обо мне больше, воспользуйтесь меню ниже:</div>
+                <div class="tg-btns"><span>Услуги</span><span>Обо мне</span><span data-press>Портфолио</span><span>Контакты</span><span class="full">📢 Мой канал TKPLabs</span><span class="full">✍️ Написать мне</span><span class="full">💛 Поддержать меня</span></div>
+              </div>
+              <div class="tg-scene" data-scene="portfolio">
+                <div class="msg in"><b>Портфолио</b><br><br>Все мои работы собраны в Telegram-канале <b>TKPLabs</b>: готовые проекты, ссылки на живые сайты и ботов, новости разработки.</div>
+                <div class="tg-btns"><span class="full" data-press>📢 Перейти в канал</span><span class="full">← Назад</span></div>
+              </div>
             </div>
           </div>
         </div>
@@ -632,6 +656,64 @@ p { color: var(--muted); max-width: 62ch; }
         if (getComputedStyle(el).opacity === '0') { el.style.opacity = '1'; el.style.transform = 'none'; }
       });
     }, 2000);
+
+    // Живой диалог с ботом в макете телефона: /start → «печатает…» → меню →
+    // нажатие «Портфолио» → ответ со ссылкой на канал → «Назад» и по кругу.
+    // Запускается, когда телефон попадает в экран, и ставится на паузу, когда уходит.
+    const chat = document.getElementById('bot-chat');
+    if (chat) {
+      const q = (s) => chat.querySelector(s);
+      const start = q('[data-start]'), typing = q('[data-typing]');
+      const home = q('[data-scene="home"]'), port = q('[data-scene="portfolio"]');
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      let visible = false;
+      const waitVisible = async () => { while (!visible) await sleep(200); };
+      const show = (el, display = 'flex') => { el.style.display = display; return animate(el, { opacity: [0, 1], y: [10, 0] }, { duration: 0.45, ease }); };
+      const showScene = async (scene) => {
+        scene.style.display = 'flex';
+        const parts = [scene.querySelector('.msg'), ...scene.querySelectorAll('.tg-btns span')];
+        parts.forEach((p) => { p.style.opacity = 0; });
+        await animate(parts[0], { opacity: [0, 1], y: [10, 0] }, { duration: 0.45, ease });
+        await animate(parts.slice(1), { opacity: [0, 1], scale: [0.92, 1] }, { duration: 0.3, ease, delay: M.stagger(0.06) });
+      };
+      const press = async (btn) => {
+        btn.classList.add('pressed');
+        await animate(btn, { scale: [1, 0.93, 1] }, { duration: 0.35, ease });
+        await sleep(250);
+        btn.classList.remove('pressed');
+      };
+      const hideScene = async (scene) => {
+        await animate(scene, { opacity: 0, y: -8 }, { duration: 0.3, ease });
+        scene.style.display = 'none';
+        scene.style.opacity = 1; scene.style.transform = 'none';
+      };
+
+      const loop = async () => {
+        for (;;) {
+          [start, typing, home, port].forEach((el) => { el.style.display = 'none'; el.style.opacity = 0; });
+          await waitVisible(); await sleep(500);
+          await show(start, 'block');
+          await sleep(500);
+          typing.style.opacity = 1; typing.style.display = 'flex';
+          await sleep(1100);
+          typing.style.display = 'none';
+          home.style.opacity = 1;
+          await showScene(home);
+          await sleep(2200); await waitVisible();
+          await press(home.querySelector('[data-press]'));
+          await hideScene(home);
+          port.style.opacity = 1;
+          await showScene(port);
+          await sleep(2600); await waitVisible();
+          await press(port.querySelector('[data-press]'));
+          await sleep(1400);
+          await animate(chat, { opacity: [1, 0] }, { duration: 0.4 });
+          chat.style.opacity = 1;
+        }
+      };
+      inView(chat, () => { visible = true; return () => { visible = false; }; });
+      loop();
+    }
 
     // Карточки слегка приподнимаются при наведении
     hover('.service, .channel, .perk', (el) => {
