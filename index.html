@@ -266,14 +266,14 @@ p { color: var(--muted); max-width: 62ch; }
 /* ---------- 3D-куб на первом экране ---------- */
 .hero-3d {
   position: absolute; right: max(4vw, calc((100vw - var(--wrap)) / 2)); top: 50%;
-  width: clamp(180px, 22vw, 320px); aspect-ratio: 1; margin-top: -6vh;
+  width: clamp(170px, 19vw, 280px); aspect-ratio: 1; margin-top: -6vh;
   perspective: 1000px; pointer-events: none; translate: 0 -50%;
+  --s: clamp(170px, 19vw, 280px);
 }
 .cube-tilt { width: 100%; height: 100%; transform-style: preserve-3d; will-change: transform; }
 .cube {
-  --s: clamp(180px, 22vw, 320px);
   position: relative; width: 100%; height: 100%; transform-style: preserve-3d;
-  animation: spin 28s linear infinite;
+  animation: spin var(--spin, 28s) linear infinite;
 }
 .cube .face {
   position: absolute; inset: 0; border: 1px solid rgba(200,240,49,.55);
@@ -296,6 +296,38 @@ p { color: var(--muted); max-width: 62ch; }
   animation: spin-back 28s linear infinite;
 }
 @keyframes spin { from { transform: rotateX(-24deg) rotateY(0deg); } to { transform: rotateX(-24deg) rotateY(360deg); } }
+/* Орбиты вокруг куба */
+.orbit { position: absolute; inset: -28%; transform-style: preserve-3d; transform: rotateX(74deg) rotateY(-14deg); }
+.orbit.o2 { inset: -12%; transform: rotateX(64deg) rotateY(38deg); }
+.orbit-spin {
+  position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(200,240,49,.28);
+  animation: orbit 14s linear infinite;
+}
+.o2 .orbit-spin { animation-duration: 9s; animation-direction: reverse; border-style: dashed; border-color: rgba(200,240,49,.2); }
+.orbit-spin i {
+  position: absolute; left: 50%; top: -6px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 18px rgba(200,240,49,.8);
+}
+.o2 .orbit-spin i { width: 8px; height: 8px; top: -4px; margin-left: -4px; }
+@keyframes orbit { to { transform: rotateZ(360deg); } }
+
+/* Маленькие кубы вокруг */
+.mini { position: absolute; width: var(--s); height: var(--s); perspective: 600px; will-change: transform; }
+.mini-float { width: 100%; height: 100%; transform-style: preserve-3d; animation: float 7s ease-in-out infinite; }
+.mini .face { border-color: rgba(200,240,49,.45); }
+.m1 { --s: 54px; left: -62%; top: -4%; --spin: 16s; }
+.m2 { --s: 34px; left: -30%; bottom: -26%; --spin: 11s; }
+.m2 .mini-float { animation-delay: -3s; }
+.m3 { --s: 26px; right: -14%; top: -26%; --spin: 13s; }
+.m3 .mini-float { animation-delay: -5s; }
+@keyframes float { 50% { transform: translateY(-16px); } }
+
+/* 3D-рельеф из точек за первым экраном */
+.hero-field {
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 45%, #000 85%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 45%, #000 85%, transparent 100%);
+}
 @keyframes spin-back { from { transform: rotateY(0deg); } to { transform: rotateY(-360deg); } }
 
 .next-case {
@@ -407,15 +439,27 @@ p { color: var(--muted); max-width: 62ch; }
   <!-- ===== Первый экран ===== -->
   <section class="hero">
     <div class="hero-grid" aria-hidden="true"></div>
+    <canvas class="hero-field" id="hero-field" aria-hidden="true"></canvas>
     <div class="hero-glow" aria-hidden="true"></div>
     <div class="hero-3d" aria-hidden="true">
       <div class="cube-tilt" id="cube-tilt">
+        <div class="orbit"><div class="orbit-spin"><i></i></div></div>
+        <div class="orbit o2"><div class="orbit-spin"><i></i></div></div>
         <div class="cube">
           <div class="face f1"></div><div class="face f2"></div><div class="face f3"></div>
           <div class="face f4"></div><div class="face f5"></div><div class="face f6"></div>
           <div class="cube-core"></div>
         </div>
       </div>
+      <div class="mini m1" data-depth="1.6"><div class="mini-float"><div class="cube">
+        <div class="face f1"></div><div class="face f2"></div><div class="face f3"></div><div class="face f4"></div><div class="face f5"></div><div class="face f6"></div>
+      </div></div></div>
+      <div class="mini m2" data-depth="2.4"><div class="mini-float"><div class="cube">
+        <div class="face f1"></div><div class="face f2"></div><div class="face f3"></div><div class="face f4"></div><div class="face f5"></div><div class="face f6"></div>
+      </div></div></div>
+      <div class="mini m3" data-depth="1.2"><div class="mini-float"><div class="cube">
+        <div class="face f1"></div><div class="face f2"></div><div class="face f3"></div><div class="face f4"></div><div class="face f5"></div><div class="face f6"></div>
+      </div></div></div>
     </div>
     <div class="wrap">
       <div class="status reveal"><i aria-hidden="true"></i>Принимаю заказы</div>
@@ -704,6 +748,71 @@ p { color: var(--muted); max-width: 62ch; }
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const M = window.Motion;
 
+  // 3D-рельеф из точек: сетка волнуется и «едет» на зрителя, камера слегка следует за мышью.
+  // Рисуется только когда первый экран виден; при reduced motion — один статичный кадр.
+  (() => {
+    const cv = document.getElementById('hero-field');
+    if (!cv || !cv.getContext) return;
+    const ctx = cv.getContext('2d');
+    let W = 0, H = 0, dpr = 1, cols = 0, rows = 0, running = false, raf = 0, t = 0, last = 0;
+    let mx = 0, my = 0, cx = 0, cy = 0;
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = W * dpr; cv.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cols = W < 720 ? 34 : 60; rows = W < 720 ? 22 : 30;
+    };
+    const draw = () => {
+      ctx.clearRect(0, 0, W, H);
+      cx += (mx - cx) * 0.05; cy += (my - cy) * 0.05;
+      const f = W * 0.55, horizon = H * (0.42 + cy * 0.04), camH = 2.4, camX = cx * 3;
+      const zNear = 1.6, zFar = 26, span = 34, step = (zFar - zNear) / rows, shift = (t * 1.2) % step;
+      for (let r = rows; r >= 0; r--) {
+        const z = zNear + r * step - shift;
+        if (z <= 0.5) continue;
+        const fade = Math.max(0, 1 - z / zFar);
+        ctx.beginPath();
+        let first = true;
+        const pts = [];
+        for (let c = 0; c <= cols; c++) {
+          const x = -span / 2 + (c / cols) * span;
+          const wz = z + t * 1.2;
+          const y = Math.sin(x * 0.35 + t * 0.9) * 0.45 + Math.cos(wz * 0.3 - t * 0.5) * 0.55 + Math.sin((x + wz) * 0.18) * 0.35;
+          const sx = W / 2 + (x - camX) / z * f;
+          const sy = horizon + (camH - y) / z * f * 0.55;
+          pts.push(sx, sy, y);
+          if (first) { ctx.moveTo(sx, sy); first = false; } else ctx.lineTo(sx, sy);
+        }
+        ctx.strokeStyle = `rgba(200,240,49,${(fade * 0.26).toFixed(3)})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        for (let i = 0; i < pts.length; i += 3) {
+          const hi = (pts[i + 2] + 1.35) / 2.7; // выше гребень — ярче точка
+          ctx.fillStyle = `rgba(200,240,49,${(fade * (0.35 + hi * 0.65)).toFixed(3)})`;
+          const rr = Math.max(0.6, 2.6 / z * 2.2);
+          ctx.fillRect(pts[i] - rr / 2, pts[i + 1] - rr / 2, rr, rr);
+        }
+      }
+    };
+    const frame = (now) => {
+      if (!running) return;
+      const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
+      last = now; t += dt;
+      draw();
+      raf = requestAnimationFrame(frame);
+    };
+    const start = () => { if (running || reduceMotion) return; running = true; last = 0; raf = requestAnimationFrame(frame); };
+    const stop = () => { running = false; cancelAnimationFrame(raf); };
+    resize(); draw();
+    window.addEventListener('resize', () => { resize(); draw(); });
+    new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop())).observe(cv);
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+    window.addEventListener('pointermove', (e) => {
+      mx = e.clientX / window.innerWidth - 0.5; my = e.clientY / window.innerHeight - 0.5;
+    }, { passive: true });
+  })();
+
   // Если Motion не загрузился или пользователь отключил анимации — всё просто видно сразу
   if (M && !reduceMotion) {
     const { animate, inView, hover } = M;
@@ -814,8 +923,15 @@ p { color: var(--muted); max-width: 62ch; }
           const x = e.clientX / window.innerWidth - 0.5;
           const y = e.clientY / window.innerHeight - 0.5;
           animate(cube, { rotateX: -y * 30, rotateY: x * 40, x: x * 24, y: y * 24 }, { duration: 1.2, ease });
+          document.querySelectorAll('.mini').forEach((m) => {
+            const d = parseFloat(m.dataset.depth) || 1;
+            animate(m, { x: x * 40 * d, y: y * 40 * d }, { duration: 1.4, ease });
+          });
         });
-        hero.addEventListener('pointerleave', () => animate(cube, { rotateX: 0, rotateY: 0, x: 0, y: 0 }, { duration: 1.2, ease }));
+        hero.addEventListener('pointerleave', () => {
+          animate(cube, { rotateX: 0, rotateY: 0, x: 0, y: 0 }, { duration: 1.2, ease });
+          animate('.mini', { x: 0, y: 0 }, { duration: 1.4, ease });
+        });
       }
     }
 
