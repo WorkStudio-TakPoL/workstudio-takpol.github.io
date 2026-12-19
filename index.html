@@ -216,15 +216,87 @@ p { color: var(--muted); max-width: 62ch; }
 .case-actions { display: flex; flex-wrap: wrap; gap: .8rem; }
 
 .case + .case { margin-top: 1.2rem; }
-.site-shot {
-  display: block; border: 1px solid #34343A; border-radius: 16px; overflow: hidden; background: #0E0E10;
-  box-shadow: 0 40px 80px -30px rgba(0,0,0,.8), 0 0 0 6px #141416;
-  transform: rotate(-1.5deg); transition: transform .6s var(--ease);
+
+/* 3D-наклон телефона за курсором (углы задаёт скрипт) */
+.phone-scene { justify-self: center; width: min(100%, 330px); perspective: 1100px; }
+.phone-tilt { transform-style: preserve-3d; will-change: transform; }
+.phone-scene .phone { width: 100%; }
+.stack-tilt { width: 100%; display: grid; place-items: center; transform-style: preserve-3d; will-change: transform; }
+.hero .wrap { position: relative; z-index: 1; }
+
+/* ---------- Канал TKPLabs: стопка постов в 3D ---------- */
+.lock-note {
+  display: flex; gap: .8rem; align-items: flex-start; padding: 1rem 1.2rem; border-radius: 16px;
+  border: 1px solid var(--line); background: rgba(200,240,49,.05); font-size: .92rem; color: var(--muted); max-width: 46ch;
 }
-.case:hover .site-shot, .site-shot:focus-visible { transform: rotate(0deg) translateY(-6px); }
-.site-shot .browser-bar { align-items: center; background: #141416; }
-.site-shot .browser-bar span { margin-left: .6rem; font-size: .72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.site-shot img { width: 100%; height: auto; }
+.lock-note svg { flex: none; width: 20px; height: 20px; color: var(--accent); margin-top: 2px; }
+.stack-scene { position: relative; justify-self: center; width: min(100%, 360px); aspect-ratio: 1 / 1.05; perspective: 1200px; display: grid; place-items: center; }
+.stack {
+  position: relative; width: 74%; aspect-ratio: 3 / 3.6; transform-style: preserve-3d;
+  transform: rotateX(54deg) rotateZ(-32deg); will-change: transform;
+}
+.post {
+  position: absolute; inset: 0; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 9px;
+  background: #17212B; border: 1px solid #2B3A48;
+  box-shadow: 0 30px 50px -20px rgba(0,0,0,.85);
+  transform: translateZ(calc(var(--i) * -46px)); transition: transform .8s var(--ease);
+}
+.post:nth-child(1) { background: #131B23; }
+.post:nth-child(2) { background: #151E27; }
+.channel-case:hover .post { transform: translateZ(calc(var(--i) * -78px)); }
+.post-head { display: flex; align-items: center; gap: 8px; }
+.post-head i { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font: 700 .6rem/1 var(--font-display); font-style: normal; }
+.post-head b { font-size: .74rem; color: #fff; font-weight: 600; }
+.post-head small { font-size: .64rem; color: #7D95A8; margin-left: auto; }
+.post-img { flex: 1; border-radius: 10px; background: #0E141A; border: 1px solid #22303C; position: relative; overflow: hidden; }
+.post-img.p1 { background: linear-gradient(160deg, #1B2A12, #0E141A 70%); }
+.post-img.p2 { background: linear-gradient(160deg, #12263A, #0E141A 70%); }
+.post-img.p3 { background: linear-gradient(160deg, #2A2A12, #0E141A 70%); }
+.mini-bar { display: flex; gap: 4px; padding: 7px 8px; border-bottom: 1px solid #22303C; }
+.mini-bar i { width: 6px; height: 6px; border-radius: 50%; background: #3A4A58; }
+.post .sk { height: 7px; background: #24313D; }
+.post-tag { align-self: flex-start; font-size: .64rem; padding: .25rem .6rem; border-radius: 999px; background: rgba(200,240,49,.14); color: var(--accent); }
+.stack-lock {
+  position: absolute; right: 8%; top: 10%; width: 58px; height: 58px; border-radius: 18px;
+  display: grid; place-items: center; background: var(--accent); color: var(--on-accent);
+  box-shadow: 0 18px 40px -12px rgba(200,240,49,.45); transform: rotate(8deg);
+}
+.stack-lock svg { width: 26px; height: 26px; }
+
+/* ---------- 3D-куб на первом экране ---------- */
+.hero-3d {
+  position: absolute; right: max(4vw, calc((100vw - var(--wrap)) / 2)); top: 50%;
+  width: clamp(180px, 22vw, 320px); aspect-ratio: 1; margin-top: -6vh;
+  perspective: 1000px; pointer-events: none; translate: 0 -50%;
+}
+.cube-tilt { width: 100%; height: 100%; transform-style: preserve-3d; will-change: transform; }
+.cube {
+  --s: clamp(180px, 22vw, 320px);
+  position: relative; width: 100%; height: 100%; transform-style: preserve-3d;
+  animation: spin 28s linear infinite;
+}
+.cube .face {
+  position: absolute; inset: 0; border: 1px solid rgba(200,240,49,.55);
+  background:
+    linear-gradient(rgba(200,240,49,.10) 1px, transparent 1px) 0 0 / 25% 25%,
+    linear-gradient(90deg, rgba(200,240,49,.10) 1px, transparent 1px) 0 0 / 25% 25%,
+    rgba(200,240,49,.035);
+  box-shadow: inset 0 0 40px rgba(200,240,49,.06);
+}
+.cube .f1 { transform: translateZ(calc(var(--s) / 2)); }
+.cube .f2 { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); }
+.cube .f3 { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); }
+.cube .f4 { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); }
+.cube .f5 { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); }
+.cube .f6 { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); }
+.cube-core {
+  position: absolute; inset: 34%; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #E4FF7A, var(--accent) 40%, #5F7A0E 100%);
+  box-shadow: 0 0 60px rgba(200,240,49,.45);
+  animation: spin-back 28s linear infinite;
+}
+@keyframes spin { from { transform: rotateX(-24deg) rotateY(0deg); } to { transform: rotateX(-24deg) rotateY(360deg); } }
+@keyframes spin-back { from { transform: rotateY(0deg); } to { transform: rotateY(-360deg); } }
 
 .next-case {
   margin-top: 1.2rem; border: 1px dashed #3A3A40; border-radius: var(--radius);
@@ -283,6 +355,9 @@ p { color: var(--muted); max-width: 62ch; }
 .motion .reveal { opacity: 0; transform: translateY(28px); }
 
 /* ---------- Адаптив ---------- */
+@media (max-width: 1200px) {
+  .hero-3d { opacity: .45; }
+}
 @media (max-width: 960px) {
   .section-head, .case, .about { grid-template-columns: 1fr; }
   .section-head p { justify-self: start; }
@@ -290,9 +365,11 @@ p { color: var(--muted); max-width: 62ch; }
   .service:first-child { grid-row: auto; }
   .steps { grid-template-columns: 1fr 1fr; gap: 2.4rem 1.2rem; }
   .channels { grid-template-columns: 1fr 1fr; }
-  .phone, .site-shot { transform: none; }
+  .phone { transform: none; }
+  .hero-3d { opacity: .35; right: -40px; top: 120px; translate: none; margin-top: 0; }
 }
 @media (max-width: 720px) {
+  .hero-3d { display: none; }
   .nav a:not(.btn) { display: none; }
   .hero-meta { gap: 1.6rem 2.2rem; }
   .perks { grid-template-columns: 1fr; }
@@ -331,6 +408,15 @@ p { color: var(--muted); max-width: 62ch; }
   <section class="hero">
     <div class="hero-grid" aria-hidden="true"></div>
     <div class="hero-glow" aria-hidden="true"></div>
+    <div class="hero-3d" aria-hidden="true">
+      <div class="cube-tilt" id="cube-tilt">
+        <div class="cube">
+          <div class="face f1"></div><div class="face f2"></div><div class="face f3"></div>
+          <div class="face f4"></div><div class="face f5"></div><div class="face f6"></div>
+          <div class="cube-core"></div>
+        </div>
+      </div>
+    </div>
     <div class="wrap">
       <div class="status reveal"><i aria-hidden="true"></i>Принимаю заказы</div>
       <h1 class="reveal" style="--d:.08s">Сайты и <em>боты</em>, которые <span class="outline">работают</span> на ваш бизнес</h1>
@@ -412,7 +498,7 @@ p { color: var(--muted); max-width: 62ch; }
           <div class="eyebrow reveal">Работы</div>
           <h2 class="reveal" style="--d:.08s">Проекты</h2>
         </div>
-        <p class="reveal" style="--d:.16s">Каждый проект можно открыть и проверить вживую.</p>
+        <p class="reveal" style="--d:.16s">Все мои проекты собраны в Telegram-канале TKPLabs. Попасть в него можно через бота.</p>
       </div>
 
       <article class="case reveal">
@@ -423,7 +509,7 @@ p { color: var(--muted); max-width: 62ch; }
           <ul class="case-list">
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Услуги и порядок работы</li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Обо мне и портфолио</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Переход в Telegram-канал TKPLabs с работами</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Вход в закрытый Telegram-канал TKPLabs</li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Контакты и кнопка «Написать мне»</li>
           </ul>
           <div class="case-actions">
@@ -431,13 +517,10 @@ p { color: var(--muted); max-width: 62ch; }
               Открыть бота
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
             </a>
-            <a href="https://t.me/takpol4kbot" class="btn btn-ghost" target="_blank" rel="noopener">
-              Канал TKPLabs
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
-            </a>
           </div>
         </div>
 
+        <div class="phone-scene"><div class="phone-tilt tilt3d">
         <div class="phone" aria-label="Пример диалога с ботом: приветствие, меню и раздел «Портфолио» со ссылкой на канал TKPLabs" role="img">
           <div class="phone-screen">
             <div class="tg-head">
@@ -462,72 +545,56 @@ p { color: var(--muted); max-width: 62ch; }
             </div>
           </div>
         </div>
+        </div></div>
       </article>
 
-      <article class="case reveal">
+      <article class="case channel-case reveal">
         <div>
-          <span class="case-tag">Сайт · Кофейня 19</span>
-          <h3>Сайт кофейни с собственной обжаркой</h3>
-          <p>Тёплый сайт-визитка для небольшой кофейни в Гусь-Хрустальном: атмосфера заведения, меню с ценами, фотографии интерьера и отзывы гостей.</p>
+          <span class="case-tag">Telegram-канал · TKPLabs</span>
+          <h3>Все проекты — в моём канале</h3>
+          <p>Сайты, боты и приложения, которые я сделал, живут в Telegram-канале TKPLabs: с описаниями, скриншотами и ссылками. Там же новости разработки и полезная информация.</p>
           <ul class="case-list">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Меню с ценами и фотографии</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Отзывы гостей и рейтинг</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Адрес, карта и звонок в одно касание</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Готовые сайты и боты, которые можно открыть</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Новые работы и процесс разработки</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Полезные материалы и новости</li>
           </ul>
-          <a href="https://workstudio-takpol.github.io/kofeinya-19/" class="btn btn-ghost" target="_blank" rel="noopener">
-            Открыть сайт
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
-          </a>
+          <div class="lock-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <span>Канал закрытый: вход только через бота, кнопка «Мой канал TKPLabs» в меню.</span>
+          </div>
+          <div class="case-actions" style="margin-top:1.6rem">
+            <a href="https://t.me/takpol4kbot" class="btn btn-accent" target="_blank" rel="noopener">
+              Открыть бота
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          </div>
         </div>
 
-        <a class="site-shot" href="https://workstudio-takpol.github.io/kofeinya-19/" target="_blank" rel="noopener" aria-label="Открыть сайт «Кофейня 19»">
-          <div class="browser-bar"><i></i><i></i><i></i><span>workstudio-takpol.github.io/kofeinya-19</span></div>
-          <img src="assets/img/kofeinya-19.webp" width="1200" height="750" loading="lazy" decoding="async" alt="Главная страница сайта «Кофейня 19»">
-        </a>
-      </article>
-
-      <article class="case reveal">
-        <div>
-          <span class="case-tag">Сайт · CYBER DOGG</span>
-          <h3>Сайт компьютерного клуба</h3>
-          <p>Яркий сайт в киберпанк-стиле для круглосуточного компьютерного клуба: зоны и железо, тарифы, кухня клуба и калькулятор стоимости игры.</p>
-          <ul class="case-list">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Зоны, характеристики ПК и цены</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Меню кухни и отзывы</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Калькулятор цены, бронь по телефону и карта</li>
-          </ul>
-          <a href="https://workstudio-takpol.github.io/cyber-dogg/" class="btn btn-ghost" target="_blank" rel="noopener">
-            Открыть сайт
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
-          </a>
+        <div class="stack-scene" aria-hidden="true">
+          <div class="stack-tilt tilt3d">
+          <div class="stack" id="post-stack">
+            <div class="post" style="--i:2">
+              <div class="post-head"><i>T</i><b>TKPLabs</b><small>канал</small></div>
+              <div class="post-img p3"></div>
+              <div class="sk w80"></div><div class="sk w60"></div>
+              <span class="post-tag">Приложение</span>
+            </div>
+            <div class="post" style="--i:1">
+              <div class="post-head"><i>T</i><b>TKPLabs</b><small>канал</small></div>
+              <div class="post-img p2"></div>
+              <div class="sk w80"></div><div class="sk w60"></div>
+              <span class="post-tag">Telegram-бот</span>
+            </div>
+            <div class="post" style="--i:0">
+              <div class="post-head"><i>T</i><b>TKPLabs</b><small>канал</small></div>
+              <div class="post-img p1"><div class="mini-bar"><i></i><i></i><i></i></div></div>
+              <div class="sk w80"></div><div class="sk w60"></div>
+              <span class="post-tag">Сайт</span>
+            </div>
+          </div>
+          </div>
+          <div class="stack-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
         </div>
-
-        <a class="site-shot" href="https://workstudio-takpol.github.io/cyber-dogg/" target="_blank" rel="noopener" aria-label="Открыть сайт «CYBER DOGG»">
-          <div class="browser-bar"><i></i><i></i><i></i><span>workstudio-takpol.github.io/cyber-dogg</span></div>
-          <img src="assets/img/cyber-dogg.webp" width="1200" height="750" loading="lazy" decoding="async" alt="Главная страница сайта «CYBER DOGG»">
-        </a>
-      </article>
-
-      <article class="case reveal">
-        <div>
-          <span class="case-tag">Сайт · Агнифуд</span>
-          <h3>Сайт шаурмечной и гриль-кафе</h3>
-          <p>Сочный и дерзкий сайт для гриль-кафе в центре города: меню с ценами, статус «открыто / закрыто» в реальном времени, отзывы и как добраться.</p>
-          <ul class="case-list">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Меню с ценами по категориям</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Часы работы и статус «открыто сейчас»</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Заказ по телефону и карта</li>
-          </ul>
-          <a href="https://workstudio-takpol.github.io/agnifood/" class="btn btn-ghost" target="_blank" rel="noopener">
-            Открыть сайт
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
-          </a>
-        </div>
-
-        <a class="site-shot" href="https://workstudio-takpol.github.io/agnifood/" target="_blank" rel="noopener" aria-label="Открыть сайт «Агнифуд»">
-          <div class="browser-bar"><i></i><i></i><i></i><span>workstudio-takpol.github.io/agnifood</span></div>
-          <img src="assets/img/agnifood.webp" width="1200" height="750" loading="lazy" decoding="async" alt="Главная страница сайта «Агнифуд»">
-        </a>
       </article>
 
       <div class="next-case reveal">
@@ -568,7 +635,7 @@ p { color: var(--muted); max-width: 62ch; }
       </div>
       <div class="about-text">
         <p class="reveal">Сам продумываю план, структуру и логику проекта, а в реализации опираюсь на документацию, готовые инструменты и проверенные интернет-ресурсы — так получается быстрее и надёжнее. Работаю напрямую, без посредников, поэтому предлагаю доступную стоимость.</p>
-        <p class="reveal" style="--d:.08s">Сейчас я формирую портфолио, поэтому внимательно отношусь к каждому проекту. Все проекты из раздела «Работы» — этот сайт, Telegram-бот и сайты для заведений — разработаны и запущены мной.</p>
+        <p class="reveal" style="--d:.08s">Сейчас я формирую портфолио, поэтому внимательно отношусь к каждому проекту. Этот сайт, Telegram-бот и все проекты из моего канала TKPLabs разработаны и запущены мной.</p>
         <div class="perks">
           <div class="perk reveal"><b>Быстрый старт</b><span>Обсуждаем задачу в Telegram, без долгих брифов.</span></div>
           <div class="perk reveal" style="--d:.08s"><b>Выгодные условия</b><span>Специальные условия для первых клиентов.</span></div>
@@ -723,6 +790,38 @@ p { color: var(--muted); max-width: 62ch; }
       inView(chat, () => { visible = true; return () => { visible = false; }; });
       loop();
     }
+
+    // 3D: телефон и стопка постов наклоняются за курсором внутри своей карточки,
+    // куб на первом экране поворачивается вслед за мышью. Только для мыши, не для тача.
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (finePointer) {
+      const tiltTo = (el, rx, ry) => animate(el, { rotateX: rx, rotateY: ry }, { duration: 0.6, ease });
+      document.querySelectorAll('.tilt3d').forEach((el) => {
+        const area = el.closest('.case');
+        area.addEventListener('pointermove', (e) => {
+          const r = area.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width - 0.5;
+          const y = (e.clientY - r.top) / r.height - 0.5;
+          tiltTo(el, -y * 14, x * 18);
+        });
+        area.addEventListener('pointerleave', () => tiltTo(el, 0, 0));
+      });
+
+      const cube = document.getElementById('cube-tilt');
+      const hero = document.querySelector('.hero');
+      if (cube && hero) {
+        hero.addEventListener('pointermove', (e) => {
+          const x = e.clientX / window.innerWidth - 0.5;
+          const y = e.clientY / window.innerHeight - 0.5;
+          animate(cube, { rotateX: -y * 30, rotateY: x * 40, x: x * 24, y: y * 24 }, { duration: 1.2, ease });
+        });
+        hero.addEventListener('pointerleave', () => animate(cube, { rotateX: 0, rotateY: 0, x: 0, y: 0 }, { duration: 1.2, ease }));
+      }
+    }
+
+    // Куб плавно появляется вместе с первым экраном
+    const hero3d = document.getElementById('cube-tilt');
+    if (hero3d) animate(hero3d, { opacity: [0, 1], scale: [0.85, 1] }, { duration: 1.4, delay: 0.3, ease });
 
     // Карточки слегка приподнимаются при наведении
     hover('.service, .channel, .perk', (el) => {
