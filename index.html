@@ -132,7 +132,7 @@ p { color: var(--muted); max-width: 62ch; }
 .hero-meta strong { display: block; font: 700 1.6rem/1.1 var(--font-display); color: var(--text); margin-bottom: .3rem; letter-spacing: -0.02em; }
 
 /* ---------- Бегущая строка ---------- */
-.marquee { border-block: 1px solid var(--line); padding: 1.4rem 0; overflow: hidden; background: var(--bg-2); }
+.marquee { border-block: 1px solid var(--line); padding: 1.4rem 0; overflow: hidden; background: rgba(18,18,20,.7); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .marquee-track { display: flex; gap: 3rem; width: max-content; animation: scroll 38s linear infinite; }
 .marquee span { font: 600 clamp(1.1rem, .9rem + 1vw, 1.7rem)/1 var(--font-display); letter-spacing: -0.02em; white-space: nowrap; display: flex; align-items: center; gap: 3rem; }
 .marquee span::after { content: "✦"; color: var(--accent); font-size: .8em; }
@@ -173,7 +173,7 @@ p { color: var(--muted); max-width: 62ch; }
 .sk.w60 { width: 60%; } .sk.w80 { width: 80%; }
 
 /* ---------- Работы ---------- */
-.work { background: var(--bg-2); border-block: 1px solid var(--line); }
+.work { background: rgba(18,18,20,.55); border-block: 1px solid var(--line); }
 .case {
   display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: center;
   background: var(--card); border: 1px solid var(--line); border-radius: calc(var(--radius) + 6px);
@@ -322,20 +322,10 @@ p { color: var(--muted); max-width: 62ch; }
 .m3 .mini-float { animation-delay: -5s; }
 @keyframes float { 50% { transform: translateY(-16px); } }
 
-/* 3D-рельеф из точек за первым экраном */
-.hero-field {
-  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 45%, #000 85%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 45%, #000 85%, transparent 100%);
-}
+/* ---------- 3D-фон всего сайта (рисует assets/js/bg3d.js) ---------- */
+.bg-3d { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+main, .footer { position: relative; z-index: 1; }
 @keyframes spin-back { from { transform: rotateY(0deg); } to { transform: rotateY(-360deg); } }
-
-.next-case {
-  margin-top: 1.2rem; border: 1px dashed #3A3A40; border-radius: var(--radius);
-  padding: clamp(1.6rem, 1rem + 2vw, 2.6rem); display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap;
-}
-.next-case h3 { font-size: clamp(1.2rem, 1rem + 1vw, 1.7rem); }
-.next-case p { margin-top: .4rem; }
 
 /* ---------- Как работаю ---------- */
 .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; counter-reset: s; }
@@ -419,6 +409,7 @@ p { color: var(--muted); max-width: 62ch; }
 </style>
 </head>
 <body>
+<canvas class="bg-3d" id="bg-3d" aria-hidden="true"></canvas>
 
 <!-- ===== Шапка ===== -->
 <header class="header" id="header">
@@ -439,7 +430,6 @@ p { color: var(--muted); max-width: 62ch; }
   <!-- ===== Первый экран ===== -->
   <section class="hero">
     <div class="hero-grid" aria-hidden="true"></div>
-    <canvas class="hero-field" id="hero-field" aria-hidden="true"></canvas>
     <div class="hero-glow" aria-hidden="true"></div>
     <div class="hero-3d" aria-hidden="true">
       <div class="cube-tilt" id="cube-tilt">
@@ -640,14 +630,6 @@ p { color: var(--muted); max-width: 62ch; }
           <div class="stack-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
         </div>
       </article>
-
-      <div class="next-case reveal">
-        <div>
-          <h3>Здесь может быть ваш проект</h3>
-          <p>Сейчас формирую портфолио и предлагаю выгодные условия первым клиентам.</p>
-        </div>
-        <a href="https://t.me/takpol4k" class="btn btn-accent" target="_blank" rel="noopener">Обсудить задачу</a>
-      </div>
     </div>
   </section>
 
@@ -736,6 +718,7 @@ p { color: var(--muted); max-width: 62ch; }
 
 <!-- Motion (motion.dev) — локальная копия, без внешних CDN -->
 <script src="assets/js/motion.js"></script>
+<script src="assets/js/bg3d.js"></script>
 <script>
   document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -747,71 +730,6 @@ p { color: var(--muted); max-width: 62ch; }
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const M = window.Motion;
-
-  // 3D-рельеф из точек: сетка волнуется и «едет» на зрителя, камера слегка следует за мышью.
-  // Рисуется только когда первый экран виден; при reduced motion — один статичный кадр.
-  (() => {
-    const cv = document.getElementById('hero-field');
-    if (!cv || !cv.getContext) return;
-    const ctx = cv.getContext('2d');
-    let W = 0, H = 0, dpr = 1, cols = 0, rows = 0, running = false, raf = 0, t = 0, last = 0;
-    let mx = 0, my = 0, cx = 0, cy = 0;
-    const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = cv.clientWidth; H = cv.clientHeight;
-      cv.width = W * dpr; cv.height = H * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      cols = W < 720 ? 34 : 60; rows = W < 720 ? 22 : 30;
-    };
-    const draw = () => {
-      ctx.clearRect(0, 0, W, H);
-      cx += (mx - cx) * 0.05; cy += (my - cy) * 0.05;
-      const f = W * 0.55, horizon = H * (0.42 + cy * 0.04), camH = 2.4, camX = cx * 3;
-      const zNear = 1.6, zFar = 26, span = 34, step = (zFar - zNear) / rows, shift = (t * 1.2) % step;
-      for (let r = rows; r >= 0; r--) {
-        const z = zNear + r * step - shift;
-        if (z <= 0.5) continue;
-        const fade = Math.max(0, 1 - z / zFar);
-        ctx.beginPath();
-        let first = true;
-        const pts = [];
-        for (let c = 0; c <= cols; c++) {
-          const x = -span / 2 + (c / cols) * span;
-          const wz = z + t * 1.2;
-          const y = Math.sin(x * 0.35 + t * 0.9) * 0.45 + Math.cos(wz * 0.3 - t * 0.5) * 0.55 + Math.sin((x + wz) * 0.18) * 0.35;
-          const sx = W / 2 + (x - camX) / z * f;
-          const sy = horizon + (camH - y) / z * f * 0.55;
-          pts.push(sx, sy, y);
-          if (first) { ctx.moveTo(sx, sy); first = false; } else ctx.lineTo(sx, sy);
-        }
-        ctx.strokeStyle = `rgba(200,240,49,${(fade * 0.26).toFixed(3)})`;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        for (let i = 0; i < pts.length; i += 3) {
-          const hi = (pts[i + 2] + 1.35) / 2.7; // выше гребень — ярче точка
-          ctx.fillStyle = `rgba(200,240,49,${(fade * (0.35 + hi * 0.65)).toFixed(3)})`;
-          const rr = Math.max(0.6, 2.6 / z * 2.2);
-          ctx.fillRect(pts[i] - rr / 2, pts[i + 1] - rr / 2, rr, rr);
-        }
-      }
-    };
-    const frame = (now) => {
-      if (!running) return;
-      const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
-      last = now; t += dt;
-      draw();
-      raf = requestAnimationFrame(frame);
-    };
-    const start = () => { if (running || reduceMotion) return; running = true; last = 0; raf = requestAnimationFrame(frame); };
-    const stop = () => { running = false; cancelAnimationFrame(raf); };
-    resize(); draw();
-    window.addEventListener('resize', () => { resize(); draw(); });
-    new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop())).observe(cv);
-    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
-    window.addEventListener('pointermove', (e) => {
-      mx = e.clientX / window.innerWidth - 0.5; my = e.clientY / window.innerHeight - 0.5;
-    }, { passive: true });
-  })();
 
   // Если Motion не загрузился или пользователь отключил анимации — всё просто видно сразу
   if (M && !reduceMotion) {
